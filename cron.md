@@ -30,3 +30,30 @@
   }
 }
 ```
+
+## Hermes Agent (Discord)
+
+Install the Hermes skill using the instructions in `README.md`, then copy its monitor wrapper to `$HERMES_HOME/scripts/` and seed the feed once. The initial run stores the baseline silently.
+
+```bash
+HERMES_HOME="${HERMES_HOME:-$HOME/.hermes}"
+mkdir -p "$HERMES_HOME/scripts"
+cp "$HERMES_HOME/skills/hada-bookmarks/scripts/hada_bookmarks_monitor.py" \
+  "$HERMES_HOME/scripts/hada_bookmarks_monitor.py"
+python3 "$HERMES_HOME/skills/hada-bookmarks/scripts/hada_bookmark.py" monitor
+```
+
+Create a recurring Discord job (`CHANNEL_ID` is the destination channel ID):
+
+```bash
+CHANNEL_ID="<Discord channel ID>"
+hermes cron create \
+  --name "GeekNews 새 글 모니터" \
+  --deliver "discord:${CHANNEL_ID}" \
+  --skill hada-bookmarks \
+  --monitor-script hada_bookmarks_monitor.py \
+  '0 */3 * * *' \
+  '새 글 데이터가 비어 있으면 [SILENT]만 반환하세요. 새 항목이 있으면 입력된 항목만 한국어로 제목, GeekNews 링크, 요약과 함께 전달하세요. 마지막에 저장 명령 /hada-bookmarks <번호>를 안내하세요.'
+```
+
+The helper stores seen article IDs under `$HERMES_HOME/data/hada-bookmarks/`. The cron monitor emits stable JSON only for new entries; unchanged output is suppressed by Hermes. The installed skill is callable as `/hada-bookmarks` in Hermes messaging surfaces, not as a native Discord application command.
