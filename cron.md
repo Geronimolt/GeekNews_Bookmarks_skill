@@ -1,39 +1,8 @@
-# Cron 설정 예시
+# Hermes Agent 크론 설정
 
-## Hada.io 새 글 모니터링
+## 📰 GeekNews 새 글 모니터
 
-> ⚠️ **주의**: 아래 예시의 `<...>` 로 감싼 부분들은 **실제 설정 시 자신의 환경에 맞게 교체**해야 합니다.
-> 
-> - `<OPENCLAW_WORKSPACE>` — OpenClaw workspace 절대 경로
-> - `<GROUP_ID>` — 텔레그램 그룹/채널 ID  
-> - `<TOPIC_ID>` — 텔레그램 토픽 ID (해당하는 경우)
-> - `<MODEL>` — 사용할 LLM 모델 식별자
-
-```jsonc
-{
-  "name": "Hada.io new posts monitor",
-  "schedule": {
-    "kind": "cron",
-    "expr": "0 */3 * * *",
-    "tz": "Asia/Seoul"
-  },
-  "sessionTarget": "isolated",
-  "payload": {
-    "kind": "agentTurn",
-    "message": "매 3시간마다 https://news.hada.io/new 를 확인하세요. 이전 실행 때 저장한 상태 파일 <OPENCLAW_WORKSPACE>/memory/hada-news-state.json 를 읽어서 새 글만 찾아주세요. 새 글이 없으면 정확히 NO_REPLY 만 출력하세요. 새 글이 있으면 한국어로 정리해 Telegram에 전달하세요.\n\n상태/북마크 파일:\n- 상태 파일: <OPENCLAW_WORKSPACE>/memory/hada-news-state.json\n- 북마크 파일: <OPENCLAW_WORKSPACE>/memory/hada-news-bookmarks.json\n\n새 글 요약 출력 포맷:\n- 첫 줄은 '📰 긱뉴스 새 글 요약'.\n- 각 글은 구분선 '━━━━━━━━━━━━━━'로 단락을 나누세요.\n- 제목 줄에만 이모티콘을 1개 사용하세요. 예: '🧠 1. 제목'.\n- 링크 줄은 반드시 GeekNews 아티클 주소(topicUrl)를 먼저 보여주세요.\n- 메시지 마지막에 한 줄로 선택/저장 안내를 넣으세요.\n\n상태 업데이트 규칙:\n- 마지막에 상태 파일을 최신 seen URL/제목 목록으로 업데이트하세요.\n- 이번에 실제로 전달한 글 목록을 상태 파일의 lastDelivered 배열에도 저장하세요.\n- lastDelivered 항목에는 number, id, title, url, topicUrl, deliveredAt 를 포함하세요.\n- topicUrl은 반드시 https://news.hada.io/topic?id=... 형태여야 합니다.",
-    "model": "<MODEL>"
-  },
-  "delivery": {
-    "mode": "announce",
-    "channel": "telegram",
-    "to": "<GROUP_ID>:topic:<TOPIC_ID>"
-  }
-}
-```
-
-## Hermes Agent (Discord)
-
-Install the Hermes skill using the instructions in `README.md`, then copy its monitor wrapper to `$HERMES_HOME/scripts/` and seed the feed once. The initial run stores the baseline silently.
+README의 설치 단계대로 스킬을 설치하고, 피드 모니터를 `$HERMES_HOME/scripts/hada_bookmarks_monitor.py`에 배치한 뒤 기준선을 한 번 생성합니다. 기준선 생성은 기존 글을 저장하고 알림을 보내지 않습니다.
 
 ```bash
 HERMES_HOME="${HERMES_HOME:-$HOME/.hermes}"
@@ -43,7 +12,7 @@ cp "$HERMES_HOME/skills/hada-bookmarks/scripts/hada_bookmarks_monitor.py" \
 python3 "$HERMES_HOME/skills/hada-bookmarks/scripts/hada_bookmark.py" monitor
 ```
 
-Create a recurring Discord job (`CHANNEL_ID` is the destination channel ID):
+Discord 채널 ID를 지정하고 3시간 주기의 크론을 등록합니다.
 
 ```bash
 CHANNEL_ID="<Discord channel ID>"
@@ -53,7 +22,7 @@ hermes cron create \
   --skill hada-bookmarks \
   --monitor-script hada_bookmarks_monitor.py \
   '0 */3 * * *' \
-  '새 글 데이터가 비어 있으면 [SILENT]만 반환하세요. 새 항목이 있으면 입력된 항목만 한국어로 제목, GeekNews 링크, 요약과 함께 전달하세요. 마지막에 저장 명령 /hada-bookmarks <번호>를 안내하세요.'
+  '새 글 데이터가 비어 있으면 [SILENT]만 반환하세요. 새 항목이 있으면 전달된 항목만 한국어로 제목, GeekNews 링크, 요약과 함께 전달하고 /hada-bookmarks <번호> 저장 안내를 덧붙이세요.'
 ```
 
-The helper stores seen article IDs under `$HERMES_HOME/data/hada-bookmarks/`. The cron monitor emits stable JSON only for new entries; unchanged output is suppressed by Hermes. The installed skill is callable as `/hada-bookmarks` in Hermes messaging surfaces, not as a native Discord application command.
+모니터는 `https://feeds.feedburner.com/geeknews-feed` Atom 피드를 사용합니다. 변경된 신규 항목이 있을 때만 안정된 JSON을 출력하며, 변화가 없으면 Hermes가 에이전트 실행을 건너뜁니다. 상태 파일은 `$HERMES_HOME/data/hada-bookmarks/hada-news-state.json`에 저장됩니다.

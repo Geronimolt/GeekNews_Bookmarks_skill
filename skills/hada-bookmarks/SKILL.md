@@ -12,7 +12,7 @@ metadata:
 ---
 # GeekNews Bookmarks
 
-Save and browse GeekNews (Hada.io) articles collected by the RSS monitor. Bookmark data is local to this Hermes profile. This skill replaces the Telegram UI with Hermes messaging commands and plain-text Discord replies; it does not use an OpenClaw plugin or Telegram buttons.
+Save and browse GeekNews (Hada.io) articles collected by the RSS monitor. Bookmark data is local to this Hermes profile and replies use concise numbered text suitable for Discord.
 
 ## When to Use
 
@@ -31,7 +31,7 @@ Use for requests to save, list, show, inspect, or delete a GeekNews bookmark, in
 - Save request: run `python3 <skill-dir>/scripts/hada_bookmark.py save <quoted-query> --saved-by <quoted-user>`. The query may be a number from the latest monitor delivery, topic ID, title, or URL. On `AMBIGUOUS`, show candidate titles and links and ask which one. On success, return the title and canonical GeekNews topic link.
 - Delete request: resolve with `show` first, identify the exact target, then ask for confirmation before running `delete <quoted-query> --json`. Report the exact removed item.
 
-The installed skill is callable in Hermes messaging surfaces as `/hada-bookmarks`; it is a Hermes dynamic skill command, not a separately registered native Discord application command. Natural-language requests also work. Use numbered plain text rather than pretending Telegram-style buttons exist.
+The installed skill is callable in Hermes messaging surfaces as `/hada-bookmarks`. It is a Hermes dynamic skill command; natural-language requests also work. Use numbered plain-text replies.
 
 ## New-Post Monitor
 
