@@ -61,7 +61,7 @@ hermes cron create \
   --skill hada-bookmarks \
   --monitor-script hada_bookmarks_monitor.py \
   '0 */3 * * *' \
-  '새 글 데이터가 비어 있으면 [SILENT]만 반환하세요. 새 항목이 있으면 전달된 항목만 한국어로 제목, GeekNews 링크, 요약과 함께 전달하고 /hada-bookmarks <번호> 저장 안내를 덧붙이세요.'
+  '새 글이 없으면 [SILENT]만 반환하세요. 새 항목이 있으면 입력된 순서대로 `📰 긱뉴스 새 글 요약` 제목을 쓰고, 각 항목은 `번호. **제목**`, GeekNews 링크, 짧은 요약 순서로 출력하세요. 항목 사이에는 빈 줄 하나만 두고, 구분선·도입/맺음말·저장 안내는 넣지 마세요.'
 ```
 
 ## 💬 사용법
